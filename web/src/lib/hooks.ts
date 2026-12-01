@@ -1,0 +1,57 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { BaseError, ContractFunctionRevertedError, UserRejectedRequestError } from "viem";
+import { useAccount, useConnect, useSwitchChain } from "wagmi";
+import { ELYSIUM } from "@/config/site";
+
+/** A clock that ticks every second, for countdowns. */
+export function useNow() {
+  const [now, setNow] = useState(() => Math.floor(Date.now() / 1000));
+  useEffect(() => {
+    const t = setInterval(() => setNow(Math.floor(Date.now() / 1000)), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+
+/** Connected, and on Elysium: connects or switches (adding the network to the wallet if needed) first. */
+export function useReadyWallet() {
+  const { address, isConnected, chainId } = useAccount();
+  const { connectAsync, connectors } = useConnect();
+  const { switchChainAsync } = useSwitchChain();
+  const onElysium = chainId === ELYSIUM.id;
+  const ensure = async () => {
+    if (!isConnected) {
+      const c = connectors[0];
+      if (!c) throw new Error("No browser wallet found. Install MetaMask, Rabby or OKX Wallet.");
+      await connectAsync({ connector: c, chainId: ELYSIUM.id });
+    }
+    if (chainId !== ELYSIUM.id) await switchChainAsync({ chainId: ELYSIUM.id });
+  };
+  return { address, isConnected, onElysium, ensure };
+}
+
+const FRIENDLY: Record<string, string> = {
+  WrongFee: "The HYPE sent didn't match the lock fee. Refresh and try again.",
+  BadLock: "Check the amount and dates: the unlock date must be in the future (at most 20 years), and a cliff can't be after the end.",
+  NotLockOwner: "Only the lock's owner can do that.",
+  NothingToWithdraw: "Nothing has unlocked yet.",
+  NotPlainLock: "Vesting schedules can't be changed.",
+  StillLocked: "This position is still locked.",
+  AlreadyWithdrawn: "This lock has already been withdrawn.",
+  TransferFailed: "A transfer failed. Nothing was changed.",
+};
+
+/** Turns wallet and contract errors into a sentence a holder can act on. */
+export function explain(e: unknown): string {
+  if (e instanceof BaseError) {
+    if (e.walk((x) => x instanceof UserRejectedRequestError)) return "You cancelled it in your wallet.";
+    const revert = e.walk((x) => x instanceof ContractFunctionRevertedError) as ContractFunctionRevertedError | null;
+    const name = revert?.data?.errorName;
+    if (name && FRIENDLY[name]) return FRIENDLY[name];
+    if (/insufficient funds/i.test(e.message)) return "Not enough HYPE in your wallet for gas.";
+    return e.shortMessage || e.message;
+  }
+  return e instanceof Error ? e.message : "Something went wrong.";
+}
