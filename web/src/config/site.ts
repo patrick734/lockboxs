@@ -18,7 +18,7 @@ export const SITE = {
     /** Uniswap v4 PositionManager (the LP position NFTs). */
     positionManager: "0x1d1C51b9d07fD27d36412A2b66CC23D19Eb3E518" as `0x${string}`,
     /** The $LOCK token, once launched on Montra. */
-    token: "" as `0x${string}` | "",
+    token: "0x83e771dd0fea428083bfb316fcf3102d7a1a3dfd" as `0x${string}` | "",
   },
 
   /** How many of the latest locks the home page shows. */
