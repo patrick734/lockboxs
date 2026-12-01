@@ -12,9 +12,9 @@ export const SITE = {
 
   /** On-chain addresses on Elysium mainnet (chain 99901). Empty = not deployed yet. */
   addresses: {
-    tokenLocker: "" as `0x${string}` | "",
-    positionLocker: "" as `0x${string}` | "",
-    feeVault: "" as `0x${string}` | "",
+    tokenLocker: "0x1Eff91D7acaAE53dBbe90f54F62024228B8aa8D7" as `0x${string}` | "",
+    positionLocker: "0x2197075be225210f78786B3fc07Ad7ce6661DEa1" as `0x${string}` | "",
+    feeVault: "0xD9AE99Ee30059818944EA909d36Ddaf6023Fdd17" as `0x${string}` | "",
     /** Uniswap v4 PositionManager (the LP position NFTs). */
     positionManager: "0x1d1C51b9d07fD27d36412A2b66CC23D19Eb3E518" as `0x${string}`,
     /** The $LOCK token, once launched on Montra. */

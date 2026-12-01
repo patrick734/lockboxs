@@ -1,0 +1,12 @@
+{
+  "chainId": 99901,
+  "deployBlock": 14760154,
+  "owner": "0x180AEeeaF522535f49397532b16E803279e137Fe",
+  "treasury": "0x180AEeeaF522535f49397532b16E803279e137Fe",
+  "LockFeeVault": "0xD9AE99Ee30059818944EA909d36Ddaf6023Fdd17",
+  "TokenLocker": "0x1Eff91D7acaAE53dBbe90f54F62024228B8aa8D7",
+  "PositionLocker": "0x2197075be225210f78786B3fc07Ad7ce6661DEa1",
+  "PositionManager": "0x1d1C51b9d07fD27d36412A2b66CC23D19Eb3E518",
+  "tokenLockFee": "50000000000000000",
+  "positionLockFee": "50000000000000000"
+}
