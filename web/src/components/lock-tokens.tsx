@@ -9,7 +9,7 @@ import { ELYSIUM, IS_LIVE, SITE } from "@/config/site";
 import { erc20Abi, tokenLockerAbi } from "@/lib/abis";
 import { explorerTx } from "@/lib/chain";
 import { amount as fmt } from "@/lib/format";
-import { explain, useReadyWallet } from "@/lib/hooks";
+import { confirmed, explain, useReadyWallet } from "@/lib/hooks";
 import { dateOf, day, tl, useFees } from "@/lib/locks";
 import { Section } from "./ui";
 
@@ -73,7 +73,7 @@ export function LockTokens() {
         setBusy(`Approve ${symbol} in your wallet…`);
         const h = await writeContractAsync({ ...t, functionName: "approve", args: [tl.address, wei] });
         setBusy("Approving…");
-        await pc!.waitForTransactionReceipt({ hash: h });
+        await confirmed(pc!, h);
       }
       setBusy("Confirm the lock in your wallet…");
       const start = BigInt(Math.floor(Date.now() / 1000) + 60);
@@ -87,7 +87,7 @@ export function LockTokens() {
               value: tokenFee,
             });
       setBusy("Locking…");
-      const r = await pc!.waitForTransactionReceipt({ hash });
+      const r = await confirmed(pc!, hash);
       const ev = parseEventLogs({ abi: tokenLockerAbi, logs: r.logs, eventName: "Locked" })[0];
       setMsg({ text: `Locked ${fmt(ev?.args.amount ?? wei, decimals)} ${symbol}${mode === "vest" ? " on a vesting schedule" : ` until ${dateOf(unlockAt)}`}.`, tx: hash, token });
       setAmt("");

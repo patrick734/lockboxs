@@ -7,7 +7,7 @@ import { usePublicClient, useWriteContract } from "wagmi";
 import { ELYSIUM } from "@/config/site";
 import { explorerAddress, explorerTx } from "@/lib/chain";
 import { amount as fmt, short } from "@/lib/format";
-import { explain, useNow, useReadyWallet } from "@/lib/hooks";
+import { confirmed, explain, useNow, useReadyWallet } from "@/lib/hooks";
 import { dateOf, day, feeTier, isVesting, pl, released, tl, until, type Meta, type PositionInfo, type PositionLock, type TokenLock } from "@/lib/locks";
 
 type Act = (label: string, write: () => Promise<`0x${string}`>, done: string) => Promise<void>;
@@ -26,7 +26,7 @@ function useAct(onDone: () => void) {
       setBusy(`${label}: confirm in wallet…`);
       const hash = await write();
       setBusy(`${label}…`);
-      await pc!.waitForTransactionReceipt({ hash });
+      await confirmed(pc!, hash);
       setMsg({ text: done, tx: hash });
       onDone();
     } catch (e) {

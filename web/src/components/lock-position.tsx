@@ -7,7 +7,7 @@ import { usePublicClient, useWriteContract } from "wagmi";
 import { ELYSIUM, IS_LIVE, SITE } from "@/config/site";
 import { explorerTx } from "@/lib/chain";
 import { amount as fmt, short } from "@/lib/format";
-import { explain, useReadyWallet } from "@/lib/hooks";
+import { confirmed, explain, useReadyWallet } from "@/lib/hooks";
 import { dateOf, day, feeTier, pl, pm, useFees, useMeta, usePositions } from "@/lib/locks";
 import { Section } from "./ui";
 
@@ -46,13 +46,13 @@ export function LockPosition() {
         setBusy("Approve the position in your wallet…");
         const h = await writeContractAsync({ ...pm, functionName: "approve", args: [pl.address, id] });
         setBusy("Approving…");
-        await pc!.waitForTransactionReceipt({ hash: h });
+        await confirmed(pc!, h);
       }
       setBusy("Confirm the lock in your wallet…");
       const owner = (isAddress(to) ? to : address) as Address;
       const hash = await writeContractAsync({ ...pl, functionName: "lock", args: [id, BigInt(unlockAt), owner], value: positionFee });
       setBusy("Locking…");
-      await pc!.waitForTransactionReceipt({ hash });
+      await confirmed(pc!, hash);
       setMsg({ text: `Position #${id} is locked until ${dateOf(unlockAt)}. Collect its fees any time under My locks.`, tx: hash });
       await Promise.all([refetch(), qc.invalidateQueries()]);
     } catch (e) {
